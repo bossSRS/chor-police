@@ -35,32 +35,8 @@ public class TargetScorer : IScorable
         }
         else
         {
-            // Target was caught - 50% chance of partial points
-            if (player.Role == RoleType.CHOR)
-            {
-                if (Random.value < 0.5f)
-                {
-                    player.Score += config.chorCaughtScorePartial;
-                    Debug.Log($"{player.Name} (CHOR) caught but got partial points: {config.chorCaughtScorePartial}");
-                }
-                else
-                {
-                    Debug.Log($"{player.Name} (CHOR) caught with 0 points");
-                }
-            }
-
-            if (player.Role == RoleType.DAKAT)
-            {
-                if (Random.value < 0.5f)
-                {
-                    player.Score += config.dakatCaughtScorePartial;
-                    Debug.Log($"{player.Name} (DAKAT) caught but got partial points: {config.dakatCaughtScorePartial}");
-                }
-                else
-                {
-                    Debug.Log($"{player.Name} (DAKAT) caught with 0 points");
-                }
-            }
+            // Target was caught - 0 points for that round
+            Debug.Log($"{player.Name} ({player.Role}) was caught with 0 points");
         }
     }
 }
