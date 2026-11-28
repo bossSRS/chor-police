@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ui="UnityEngine.UIElements"
+    xsi:noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd">
+    <ui:Style src="ChorPoliceStyles.uss" />
+    <ui:VisualElement name="table-root" class="table-root">
+        <!-- Top HUD Bar -->
+        <ui:VisualElement name="hud-top-bar" class="hud-top-bar">
+            <ui:VisualElement class="hud-pill">
+                <ui:Label name="lbl-round-counter" text="Round 1 / 10" class="normal-text" />
+            </ui:VisualElement>
+            <ui:VisualElement class="hud-pill">
+                <ui:Label name="lbl-current-target" text="Target: CHOR" class="normal-text text-highlight" style="-unity-font-style: bold;" />
+            </ui:VisualElement>
+            <ui:VisualElement class="hud-actions">
+                <ui:Button name="btn-rules-hud" text="Rules" class="btn-hud-icon" />
+                <ui:Button name="btn-pause" text="Menu" class="btn-hud-icon" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Center Top-Down Square Ludo-Style Board -->
+        <ui:VisualElement name="table-stage" class="table-stage">
+            <ui:VisualElement name="ludo-board" class="ludo-board">
+                <!-- Center Felt Arena -->
+                <ui:VisualElement name="center-arena" class="center-arena" />
+                <ui:Label name="lbl-table-status" text="Welcome to Chor Police" class="table-status-badge" />
+
+                <!-- 4 Corner Player Seats -->
+                <!-- Seat 0: Bottom-Left (Human Player) -->
+                <ui:VisualElement name="seat-0" class="corner-seat seat-bottom-left">
+                    <ui:Label name="lbl-delta-0" text="+0" class="seat-delta-badge" style="display: none;" />
+                    <ui:VisualElement class="seat-header">
+                        <ui:VisualElement name="avatar-0" class="seat-avatar" />
+                        <ui:VisualElement class="seat-info">
+                            <ui:Label name="lbl-name-0" text="Player" class="seat-name" />
+                            <ui:Label name="lbl-score-0" text="0 pts" class="seat-score" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="seat-role-row">
+                        <ui:VisualElement name="icon-role-0" class="seat-role-icon" />
+                        <ui:Label name="lbl-role-0" text="Hidden" class="seat-role-label" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <!-- Seat 1: Top-Left (AI 1) -->
+                <ui:VisualElement name="seat-1" class="corner-seat seat-top-left">
+                    <ui:Label name="lbl-delta-1" text="+0" class="seat-delta-badge" style="display: none;" />
+                    <ui:VisualElement class="seat-header">
+                        <ui:VisualElement name="avatar-1" class="seat-avatar" />
+                        <ui:VisualElement class="seat-info">
+                            <ui:Label name="lbl-name-1" text="AI 1" class="seat-name" />
+                            <ui:Label name="lbl-score-1" text="0 pts" class="seat-score" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="seat-role-row">
+                        <ui:VisualElement name="icon-role-1" class="seat-role-icon" />
+                        <ui:Label name="lbl-role-1" text="Hidden" class="seat-role-label" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <!-- Seat 2: Top-Right (AI 2) -->
+                <ui:VisualElement name="seat-2" class="corner-seat seat-top-right">
+                    <ui:Label name="lbl-delta-2" text="+0" class="seat-delta-badge" style="display: none;" />
+                    <ui:VisualElement class="seat-header">
+                        <ui:VisualElement name="avatar-2" class="seat-avatar" />
+                        <ui:VisualElement class="seat-info">
+                            <ui:Label name="lbl-name-2" text="AI 2" class="seat-name" />
+                            <ui:Label name="lbl-score-2" text="0 pts" class="seat-score" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="seat-role-row">
+                        <ui:VisualElement name="icon-role-2" class="seat-role-icon" />
+                        <ui:Label name="lbl-role-2" text="Hidden" class="seat-role-label" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <!-- Seat 3: Bottom-Right (AI 3) -->
+                <ui:VisualElement name="seat-3" class="corner-seat seat-bottom-right">
+                    <ui:Label name="lbl-delta-3" text="+0" class="seat-delta-badge" style="display: none;" />
+                    <ui:VisualElement class="seat-header">
+                        <ui:VisualElement name="avatar-3" class="seat-avatar" />
+                        <ui:VisualElement class="seat-info">
+                            <ui:Label name="lbl-name-3" text="AI 3" class="seat-name" />
+                            <ui:Label name="lbl-score-3" text="0 pts" class="seat-score" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="seat-role-row">
+                        <ui:VisualElement name="icon-role-3" class="seat-role-icon" />
+                        <ui:Label name="lbl-role-3" text="Hidden" class="seat-role-label" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <!-- 4 Animated Paper Chits on the Table -->
+                <ui:VisualElement name="table-chit-0" class="table-chit" />
+                <ui:VisualElement name="table-chit-1" class="table-chit" />
+                <ui:VisualElement name="table-chit-2" class="table-chit" />
+                <ui:VisualElement name="table-chit-3" class="table-chit" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Popup Layer (All Popups render over the Table View) -->
+        <ui:VisualElement name="popup-layer" class="popup-layer" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,52 +1,13 @@
 /* ChorPoliceStyles.uss */
-.panel-container {
+
+/* Base Table Stage (Always visible behind popups) */
+.table-root {
     flex-grow: 1;
-    background-color: rgba(30, 41, 59, 0.95);
+    width: 100%;
+    height: 100%;
+    background-color: rgb(15, 23, 42);
     align-items: center;
     justify-content: center;
-    padding: 24px;
-}
-
-.title-text {
-    font-size: 64px;
-    -unity-font-style: bold;
-    color: rgb(248, 250, 252);
-    margin-bottom: 48px;
-}
-
-.header-text {
-    font-size: 36px;
-    -unity-font-style: bold;
-    color: rgb(248, 250, 252);
-    margin-bottom: 24px;
-}
-
-.normal-text {
-    font-size: 24px;
-    color: rgb(248, 250, 252);
-}
-
-.btn-primary {
-    font-size: 24px;
-    -unity-font-style: bold;
-    color: rgb(248, 250, 252);
-    background-color: rgb(59, 130, 246);
-    border-radius: 12px;
-    padding: 16px 32px;
-    margin: 12px;
-    border-width: 0;
-    transition-duration: 0.1s;
-    transition-property: scale;
-}
-
-.btn-primary:hover {
-    background-color: rgb(37, 99, 235);
-    scale: 1.05;
-}
-
-.btn-primary:active {
-    background-color: rgb(29, 78, 216);
-    scale: 0.95;
 }
 
 .hud-top-bar {
@@ -54,81 +15,466 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 80px;
-    background-color: rgba(15, 23, 42, 0.8);
+    min-height: 60px;
+    background-color: rgba(15, 23, 42, 0.88);
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(148, 163, 184, 0.25);
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    padding: 0 32px;
+    padding: 8px 16px;
 }
 
-.player-cards-container {
+.hud-pill {
+    background-color: rgba(30, 41, 59, 0.95);
+    border-radius: 999px;
+    padding: 6px 14px;
+    margin: 2px 4px;
+    border-width: 1px;
+    border-color: rgba(148, 163, 184, 0.3);
+}
+
+.hud-actions {
+    flex-direction: row;
+    align-items: center;
+}
+
+.btn-hud-icon {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(226, 232, 240);
+    background-color: rgba(30, 41, 59, 0.95);
+    border-radius: 10px;
+    padding: 8px 14px;
+    margin-left: 8px;
+    border-width: 1px;
+    border-color: rgba(148, 163, 184, 0.35);
+    transition-duration: 0.12s;
+    transition-property: scale, background-color;
+}
+
+.btn-hud-icon:hover {
+    background-color: rgb(51, 65, 85);
+    scale: 1.04;
+}
+
+/* Square Top-Down Board (sized dynamically to viewport in UIManager) */
+.table-stage {
     flex-grow: 1;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 72px 12px 16px 12px;
+}
+
+.ludo-board {
+    width: 560px;
+    height: 560px;
+    border-radius: 24px;
+    border-width: 5px;
+    border-color: rgb(120, 72, 36);
+    background-color: rgb(30, 41, 59);
+    background-image: url("Images/board_table.png");
+    -unity-background-scale-mode: scale-to-fit;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Center Arena on the Board */
+.center-arena {
+    width: 36%;
+    height: 36%;
+    border-radius: 999px;
+    background-color: rgba(15, 23, 42, 0.45);
+    border-width: 2px;
+    border-color: rgba(251, 191, 36, 0.45);
+    align-items: center;
+    justify-content: center;
+}
+
+.table-status-badge {
+    position: absolute;
+    top: 3%;
+    background-color: rgba(15, 23, 42, 0.9);
+    color: rgb(251, 191, 36);
+    font-size: 15px;
+    -unity-font-style: bold;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border-width: 1px;
+    border-color: rgba(251, 191, 36, 0.5);
+}
+
+/* Table Chits (Folded Paper Slips on the Board) */
+.table-chit {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    background-image: url("Images/chit_folded.png");
+    -unity-background-scale-mode: scale-to-fit;
+    transition-duration: 0.18s;
+    transition-property: left, top, rotate, scale;
+}
+
+/* 4 Corner Player Seats (percentage-based within square board) */
+.corner-seat {
+    position: absolute;
+    width: 29%;
+    min-width: 108px;
+    padding: 8px;
+    border-radius: 14px;
+    background-color: rgba(15, 23, 42, 0.88);
+    border-width: 3px;
+    border-color: rgba(148, 163, 184, 0.45);
+    align-items: center;
+    transition-duration: 0.15s;
+    transition-property: scale, border-color, background-color;
+}
+
+.seat-bottom-left {
+    left: 2.5%;
+    bottom: 2.5%;
+    border-color: rgb(59, 130, 246);
+}
+
+.seat-top-left {
+    left: 2.5%;
+    top: 2.5%;
+    border-color: rgb(148, 163, 184);
+}
+
+.seat-top-right {
+    right: 2.5%;
+    top: 2.5%;
+    border-color: rgb(34, 197, 94);
+}
+
+.seat-bottom-right {
+    right: 2.5%;
+    bottom: 2.5%;
+    border-color: rgb(239, 68, 68);
+}
+
+.seat--selectable {
+    border-color: rgb(251, 191, 36);
+}
+
+.seat--selectable:hover {
+    scale: 1.06;
+    background-color: rgba(30, 41, 59, 0.98);
+    border-color: rgb(253, 224, 71);
+}
+
+.seat--selected {
+    scale: 1.08;
+    border-color: rgb(245, 158, 11);
+    background-color: rgba(120, 53, 15, 0.92);
+}
+
+.seat--police {
+    border-color: rgb(96, 165, 250);
+}
+
+.seat-header {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+}
+
+.seat-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 24px;
+    border-width: 2px;
+    border-color: rgb(248, 250, 252);
+    background-color: rgb(51, 65, 85);
+    -unity-background-scale-mode: scale-to-fit;
+    margin-right: 8px;
+}
+
+.seat-info {
+    flex-grow: 1;
+    min-width: 0;
+    justify-content: center;
+}
+
+.seat-name {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(248, 250, 252);
+    white-space: normal;
+    max-width: 100%;
+    flex-shrink: 1;
+}
+
+.seat-score {
+    font-size: 13px;
+    color: rgb(203, 213, 225);
+    white-space: normal;
+    max-width: 100%;
+    flex-shrink: 1;
+}
+
+.seat-role-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-top: 6px;
+    width: 100%;
+}
+
+.seat-role-icon {
+    width: 28px;
+    height: 28px;
+    -unity-background-scale-mode: scale-to-fit;
+    margin-right: 6px;
+    flex-shrink: 0;
+}
+
+.seat-role-label {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(226, 232, 240);
+    white-space: normal;
+    flex-shrink: 1;
+}
+
+.seat-delta-badge {
+    position: absolute;
+    top: -10px;
+    right: -8px;
+    background-color: rgb(22, 163, 74);
+    color: rgb(255, 255, 255);
+    font-size: 12px;
+    -unity-font-style: bold;
+    padding: 3px 8px;
+    border-radius: 999px;
+}
+
+/* Popup Overlay Layer (All popups float over the Table View) */
+.popup-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.popup-backdrop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(15, 23, 42, 0.62);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.popup-card {
+    width: 92%;
+    max-width: 560px;
+    max-height: 92%;
+    overflow: hidden;
+    background-color: rgba(30, 41, 59, 0.96);
+    border-radius: 22px;
+    border-width: 2px;
+    border-color: rgba(148, 163, 184, 0.35);
+    padding: 20px 22px;
+    align-items: center;
+}
+
+.chit-open-card {
+    width: 100%;
+    max-width: 240px;
+    height: 250px;
+    overflow: hidden;
+    background-color: rgb(254, 243, 199);
+    background-image: url("Images/chit_open.png");
+    -unity-background-scale-mode: scale-to-fit;
+    border-radius: 18px;
+    border-width: 3px;
+    border-color: rgb(217, 119, 6);
+    padding: 14px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 8px 0;
+}
+
+.role-emblem-large {
+    width: 88px;
+    height: 88px;
+    -unity-background-scale-mode: scale-to-fit;
+    flex-shrink: 0;
+}
+
+/* Typography (all wrap and stay within container bounds) */
+.title-text {
+    font-size: 36px;
+    -unity-font-style: bold;
+    color: rgb(248, 250, 252);
+    margin-bottom: 10px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    max-width: 100%;
+    flex-shrink: 1;
+}
+
+.header-text {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgb(248, 250, 252);
+    margin-bottom: 10px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    max-width: 100%;
+    flex-shrink: 1;
+}
+
+.normal-text {
+    font-size: 16px;
+    color: rgb(226, 232, 240);
+    white-space: normal;
+    max-width: 100%;
+    flex-shrink: 1;
+}
+
+.subtitle-text {
+    font-size: 14px;
+    color: rgb(148, 163, 184);
+    margin-bottom: 12px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    max-width: 100%;
+    flex-shrink: 1;
+}
+
+.text-highlight {
+    color: rgb(251, 191, 36);
+}
+
+/* Buttons */
+.btn-primary {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(248, 250, 252);
+    background-color: rgb(59, 130, 246);
+    border-radius: 12px;
+    padding: 10px 18px;
+    margin: 4px;
+    border-width: 0;
+    width: 100%;
+    max-width: 240px;
+    white-space: normal;
+    flex-shrink: 1;
+    transition-duration: 0.1s;
+    transition-property: scale, background-color;
+}
+
+.btn-primary:hover {
+    background-color: rgb(37, 99, 235);
+    scale: 1.03;
+}
+
+.btn-primary:active {
+    background-color: rgb(29, 78, 216);
+    scale: 0.97;
+}
+
+.btn-primary:disabled {
+    background-color: rgb(71, 85, 105);
+    color: rgb(148, 163, 184);
+}
+
+.btn-secondary {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(226, 232, 240);
+    background-color: rgb(51, 65, 85);
+    border-radius: 12px;
+    padding: 9px 16px;
+    margin: 4px;
+    border-width: 1px;
+    border-color: rgba(148, 163, 184, 0.35);
+    width: 100%;
+    max-width: 240px;
+    white-space: normal;
+    flex-shrink: 1;
+    transition-duration: 0.1s;
+    transition-property: scale, background-color;
+}
+
+.btn-secondary:hover {
+    background-color: rgb(71, 85, 105);
+    scale: 1.03;
+}
+
+.btn-row {
+    width: 100%;
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    margin-top: 100px;
 }
 
-.player-card {
-    width: 200px;
-    height: 280px;
-    background-color: rgb(241, 245, 249);
-    border-radius: 16px;
-    margin: 16px;
-    padding: 16px;
+/* Police Action Bar (Bottom floating bar over Table View) */
+.police-action-bar {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
     align-items: center;
-    justify-content: space-between;
-    border-width: 4px;
-    border-color: rgba(0,0,0,0);
-    transition-duration: 0.2s;
 }
 
-.player-card-name {
-    font-size: 20px;
-    -unity-font-style: bold;
-    color: rgb(15, 23, 42);
-}
-
-.player-card-icon {
-    font-size: 72px;
-    color: rgb(15, 23, 42);
-    -unity-text-align: middle-center;
-    flex-grow: 1;
-}
-
-.player-card--selectable:hover {
-    border-color: rgb(251, 191, 36);
-    scale: 1.05;
-}
-
-.player-card--selected {
-    border-color: rgb(245, 158, 11);
-    background-color: rgb(254, 243, 199);
-}
-
-.text-highlight {
-    color: rgb(245, 158, 11);
+.police-action-pill {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    max-width: 96%;
+    background-color: rgba(15, 23, 42, 0.94);
+    border-radius: 16px;
+    border-width: 2px;
+    border-color: rgba(251, 191, 36, 0.6);
+    padding: 10px 16px;
 }
 
 /* Role Colors */
-.role-police { color: rgb(29, 78, 216); } /* #1D4ED8 */
-.role-chor { color: rgb(55, 65, 81); } /* #374151 */
-.role-babu { color: rgb(21, 128, 61); } /* #15803D */
-.role-dakat { color: rgb(185, 28, 28); } /* #B91C1C */
+.role-police { color: rgb(96, 165, 250); }
+.role-chor { color: rgb(148, 163, 184); }
+.role-babu { color: rgb(74, 222, 128); }
+.role-dakat { color: rgb(248, 113, 113); }
 
+/* Avatar & Role Sprites (resolved from Assets/UI/Images/) */
+.avatar-img-0 { background-image: url("Images/avatar_player.png"); }
+.avatar-img-1 { background-image: url("Images/avatar_ai_1.png"); }
+.avatar-img-2 { background-image: url("Images/avatar_ai_2.png"); }
+.avatar-img-3 { background-image: url("Images/avatar_ai_3.png"); }
+
+.role-img-police { background-image: url("Images/role_police.png"); }
+.role-img-chor { background-image: url("Images/role_chor.png"); }
+.role-img-babu { background-image: url("Images/role_babu.png"); }
+.role-img-dakat { background-image: url("Images/role_dakat.png"); }
+.role-img-hidden { background-image: url("Images/chit_folded.png"); }
+
+/* Scoreboard Table */
 .scoreboard-table {
-    width: 80%;
+    width: 100%;
     background-color: rgb(241, 245, 249);
-    border-radius: 16px;
-    padding: 24px;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 14px;
 }
 
 .scoreboard-row {
     flex-direction: row;
     justify-content: space-between;
-    padding: 12px;
+    padding: 8px 6px;
     border-bottom-width: 1px;
     border-bottom-color: rgb(203, 213, 225);
 }
@@ -140,7 +486,121 @@
 
 .scoreboard-cell {
     width: 25%;
+    min-width: 0;
     -unity-text-align: middle-left;
-    font-size: 20px;
+    font-size: 14px;
     color: rgb(15, 23, 42);
+    white-space: normal;
+    flex-shrink: 1;
+    padding-right: 4px;
+}
+
+/* Form Controls in Match Setup */
+.form-row {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.form-label {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(226, 232, 240);
+    margin-right: 8px;
+}
+
+.form-input {
+    flex-grow: 1;
+    max-width: 220px;
+    min-width: 140px;
+}
+
+.chip-group {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.btn-chip {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(226, 232, 240);
+    background-color: rgb(51, 65, 85);
+    border-radius: 8px;
+    padding: 6px 12px;
+    margin: 2px 0 2px 6px;
+    border-width: 1px;
+    border-color: rgba(148, 163, 184, 0.35);
+}
+
+.btn-chip--active {
+    background-color: rgb(59, 130, 246);
+    border-color: rgb(147, 197, 253);
+    color: rgb(255, 255, 255);
+}
+
+/* Compact Responsive Breakpoint (toggled by UIManager when viewport < 680px wide or < 540px tall) */
+.compact-ui .corner-seat {
+    padding: 5px;
+    border-width: 2px;
+    border-radius: 10px;
+    min-width: 84px;
+}
+
+.compact-ui .seat-avatar {
+    width: 30px;
+    height: 30px;
+    margin-right: 5px;
+}
+
+.compact-ui .seat-name {
+    font-size: 12px;
+}
+
+.compact-ui .seat-score {
+    font-size: 11px;
+}
+
+.compact-ui .seat-role-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.compact-ui .seat-role-label {
+    font-size: 11px;
+}
+
+.compact-ui .table-status-badge {
+    font-size: 12px;
+    padding: 4px 10px;
+}
+
+.compact-ui .popup-card {
+    padding: 16px;
+    border-radius: 16px;
+}
+
+.compact-ui .title-text {
+    font-size: 30px;
+}
+
+.compact-ui .header-text {
+    font-size: 20px;
+}
+
+.compact-ui .chit-open-card {
+    max-width: 200px;
+    height: 210px;
+    padding: 12px;
+}
+
+.compact-ui .role-emblem-large {
+    width: 72px;
+    height: 72px;
+}
+
+.compact-ui .scoreboard-cell {
+    font-size: 13px;
 }

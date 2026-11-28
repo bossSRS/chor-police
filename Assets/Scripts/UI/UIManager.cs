@@ -1,6 +1,6 @@
 // UIManager.cs
 // Author: Sadikur Rahman
-// Description: Controls the UI Toolkit updates for roles, timers, results, and scores.
+// Description: Controls the persistent top-down Table View, on-table chit animations, and popup overlays.
 
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -13,247 +13,594 @@ public class UIManager : MonoBehaviour
 
     public UIDocument uiDocument;
 
-    [Header("UXML Assets")]
+    [Header("Base Table View")]
+    public VisualTreeAsset gameTableAsset;
+
+    [Header("Popup Overlays (Over Table View)")]
     public VisualTreeAsset mainMenuAsset;
-    public VisualTreeAsset gameHUDAsset;
+    public VisualTreeAsset matchSetupAsset;
+    public VisualTreeAsset howToPlayAsset;
     public VisualTreeAsset roleRevealAsset;
     public VisualTreeAsset policePickAsset;
     public VisualTreeAsset revealResultAsset;
     public VisualTreeAsset scoreboardAsset;
     public VisualTreeAsset gameOverAsset;
+    public VisualTreeAsset pauseAsset;
 
     private VisualElement _root;
+    private VisualElement _popupLayer;
+    private VisualElement _tableStage;
+    private VisualElement _ludoBoard;
+    private VisualElement[] _chits = new VisualElement[4];
+    private IVisualElementScheduledItem _shuffleAnimTask;
+    private int _shuffleTick;
+    private PlayerData _selectedSuspect;
+    private float _boardSize = 560f;
+    private bool _chitsAtCorners = false;
+
+    // Match setup selections
+    private string _pendingPlayerName = "Player";
+    private int _pendingRounds = 10;
+    private float _pendingAIDifficulty = 0.35f;
+
+    // Normalized (0..1) board coordinates so chits scale with any screen size
+    private static readonly Vector2[] CenterClusterRatios = new Vector2[]
+    {
+        new Vector2(0.41f, 0.41f),
+        new Vector2(0.495f, 0.41f),
+        new Vector2(0.41f, 0.495f),
+        new Vector2(0.495f, 0.495f)
+    };
+
+    // Adjacent to each of the 4 corner player avatars
+    private static readonly Vector2[] CornerChitRatios = new Vector2[]
+    {
+        new Vector2(0.23f, 0.69f), // Seat 0: Bottom-Left (Human)
+        new Vector2(0.23f, 0.21f), // Seat 1: Top-Left (AI 1)
+        new Vector2(0.675f, 0.21f), // Seat 2: Top-Right (AI 2)
+        new Vector2(0.675f, 0.69f)  // Seat 3: Bottom-Right (AI 3)
+    };
+
+    private static readonly string[] RoleImageClasses =
+    {
+        "role-img-police", "role-img-chor", "role-img-babu", "role-img-dakat", "role-img-hidden"
+    };
 
     private void Awake()
     {
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
-        
+
         if (uiDocument != null)
             _root = uiDocument.rootVisualElement;
+
+        EnsureEditorFallbackAssets();
+    }
+
+    private void EnsureEditorFallbackAssets()
+    {
+#if UNITY_EDITOR
+        if (gameTableAsset == null)
+            gameTableAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/GameTableUI.uxml");
+        if (mainMenuAsset == null)
+            mainMenuAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/MainMenuUI.uxml");
+        if (matchSetupAsset == null)
+            matchSetupAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/MatchSetupUI.uxml");
+        if (howToPlayAsset == null)
+            howToPlayAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/HowToPlayUI.uxml");
+        if (roleRevealAsset == null)
+            roleRevealAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/RoleRevealUI.uxml");
+        if (policePickAsset == null)
+            policePickAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/PolicePickUI.uxml");
+        if (revealResultAsset == null)
+            revealResultAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/ResultOverlayUI.uxml");
+        if (scoreboardAsset == null)
+            scoreboardAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/ScoreboardUI.uxml");
+        if (gameOverAsset == null)
+            gameOverAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/GameOverUI.uxml");
+        if (pauseAsset == null)
+            pauseAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/PauseUI.uxml");
+#endif
     }
 
     private void Start()
     {
-        // Subscribe to state changes
         if (GameStateManager.Instance != null)
         {
             GameStateManager.Instance.OnStateChanged += HandleStateChange;
-            GameStateManager.Instance.OnRevealResult += HandleRevealResultEvent;
         }
 
-        HandleStateChange(GameState.Menu);
+        MountTableBase();
+        HandleStateChange(GameStateManager.Instance != null ? GameStateManager.Instance.CurrentState : GameState.Menu);
     }
 
     private void OnDestroy()
     {
+        StopShuffleAnimation();
         if (GameStateManager.Instance != null)
         {
             GameStateManager.Instance.OnStateChanged -= HandleStateChange;
-            GameStateManager.Instance.OnRevealResult -= HandleRevealResultEvent;
+        }
+    }
+
+    private void MountTableBase()
+    {
+        if (_root == null || gameTableAsset == null) return;
+
+        _root.Clear();
+        gameTableAsset.CloneTree(_root);
+        foreach (var child in _root.Children())
+        {
+            child.style.flexGrow = 1;
+        }
+
+        _popupLayer = _root.Q<VisualElement>("popup-layer");
+        _tableStage = _root.Q<VisualElement>("table-stage");
+        _ludoBoard = _root.Q<VisualElement>("ludo-board");
+
+        if (_tableStage != null)
+        {
+            _tableStage.RegisterCallback<GeometryChangedEvent>(evt => UpdateResponsiveLayout());
+        }
+        _root.RegisterCallback<GeometryChangedEvent>(evt => UpdateResponsiveLayout());
+
+        for (int i = 0; i < 4; i++)
+        {
+            _chits[i] = _root.Q<VisualElement>($"table-chit-{i}");
+            var avatar = _root.Q<VisualElement>($"avatar-{i}");
+            if (avatar != null)
+            {
+                avatar.AddToClassList($"avatar-img-{i}");
+            }
+
+            int seatIndex = i;
+            var seat = _root.Q<VisualElement>($"seat-{i}");
+            if (seat != null)
+            {
+                seat.RegisterCallback<ClickEvent>(evt => OnCornerSeatClicked(seatIndex));
+            }
+        }
+
+        var rulesBtn = _root.Q<Button>("btn-rules-hud");
+        if (rulesBtn != null)
+            rulesBtn.clicked += () => ShowPopup(howToPlayAsset, SetupHowToPlayPopup);
+
+        var pauseBtn = _root.Q<Button>("btn-pause");
+        if (pauseBtn != null)
+            pauseBtn.clicked += () => ShowPopup(pauseAsset, SetupPausePopup);
+
+        UpdateResponsiveLayout();
+        PositionChitsAtCenter();
+    }
+
+    private void UpdateResponsiveLayout()
+    {
+        if (_root == null) return;
+
+        float rootW = _root.resolvedStyle.width;
+        float rootH = _root.resolvedStyle.height;
+        if (!float.IsNaN(rootW) && !float.IsNaN(rootH) && rootW > 0 && rootH > 0)
+        {
+            bool isCompact = rootW < 820f || rootH < 640f;
+            _root.EnableInClassList("compact-ui", isCompact);
+        }
+
+        if (_tableStage != null && _ludoBoard != null)
+        {
+            float stageW = _tableStage.contentRect.width;
+            float stageH = _tableStage.contentRect.height;
+            if (!float.IsNaN(stageW) && !float.IsNaN(stageH) && stageW > 40f && stageH > 40f)
+            {
+                _boardSize = Mathf.Clamp(Mathf.Min(stageW - 12f, stageH - 12f), 260f, 640f);
+                _ludoBoard.style.width = _boardSize;
+                _ludoBoard.style.height = _boardSize;
+
+                float chitSize = Mathf.Clamp(_boardSize * 0.095f, 28f, 60f);
+                for (int i = 0; i < 4; i++)
+                {
+                    if (_chits[i] == null) continue;
+                    _chits[i].style.width = chitSize;
+                    _chits[i].style.height = chitSize;
+                }
+
+                if (_shuffleAnimTask == null)
+                {
+                    if (_chitsAtCorners) PlaceChitsAtCorners();
+                    else PositionChitsAtCenter();
+                }
+            }
         }
     }
 
     private void HandleStateChange(GameState newState)
     {
         if (_root == null) return;
+        if (_popupLayer == null) MountTableBase();
 
-        _root.Clear();
+        StopShuffleAnimation();
+        ClearPopup();
+        SyncTableState(newState);
 
         switch (newState)
         {
             case GameState.Menu:
-                LoadView(mainMenuAsset);
-                SetupMainMenu();
+                ShowPopup(mainMenuAsset, SetupMainMenu);
                 break;
+
             case GameState.Shuffling:
-                LoadView(roleRevealAsset);
-                SetupShufflingView();
+                StartOnTableShuffleAndDeal();
                 break;
+
             case GameState.RoleReveal:
-                LoadView(roleRevealAsset);
-                SetupRoleReveal();
+                PlaceChitsAtCorners();
+                ShowPopup(roleRevealAsset, SetupRoleReveal);
                 break;
+
             case GameState.PolicePick:
-                LoadView(gameHUDAsset);
-                LoadOverlay(policePickAsset);
-                SetupGameHUD();
-                SetupPolicePick();
+                PlaceChitsAtCorners();
+                ShowPopup(policePickAsset, SetupPolicePick, blockTableClicks: false);
                 break;
+
             case GameState.RevealResult:
-                LoadView(gameHUDAsset);
-                LoadOverlay(revealResultAsset);
-                SetupGameHUD();
-                // Actual result populated via HandleRevealResultEvent
+                PlaceChitsAtCorners();
+                ShowRevealResultPopup(
+                    GameManager.Instance.DidPoliceWin,
+                    GameManager.Instance.PickedTarget,
+                    GameManager.Instance.CurrentTarget
+                );
                 break;
+
             case GameState.Scorecard:
-                LoadView(scoreboardAsset);
-                SetupScoreboard();
+                PlaceChitsAtCorners();
+                ShowPopup(scoreboardAsset, SetupScoreboard);
                 break;
+
             case GameState.GameOver:
-                LoadView(gameOverAsset);
-                SetupGameOver();
+                ShowPopup(gameOverAsset, SetupGameOver);
                 break;
         }
     }
 
-    private void LoadView(VisualTreeAsset asset)
+    private void ShowPopup(VisualTreeAsset asset, System.Action setupAction, bool blockTableClicks = true)
     {
-        if (asset != null)
+        if (_popupLayer == null || asset == null) return;
+
+        _popupLayer.Clear();
+        _popupLayer.style.display = DisplayStyle.Flex;
+        _popupLayer.pickingMode = blockTableClicks ? PickingMode.Position : PickingMode.Ignore;
+
+        var instance = asset.CloneTree();
+        instance.style.position = Position.Absolute;
+        instance.style.left = 0;
+        instance.style.right = 0;
+        instance.style.top = 0;
+        instance.style.bottom = 0;
+        if (!blockTableClicks)
         {
-            _root.Clear();
-            asset.CloneTree(_root);
-            
-            // Ensure the root children fill the space if they aren't absolute
-            foreach (var child in _root.Children())
-            {
-                child.style.flexGrow = 1;
-            }
+            instance.pickingMode = PickingMode.Ignore;
         }
-    }
-    
-    private void LoadOverlay(VisualTreeAsset asset)
-    {
-        if (asset != null)
-        {
-            var overlay = asset.CloneTree();
-            overlay.style.position = Position.Absolute;
-            overlay.style.left = 0; overlay.style.right = 0;
-            overlay.style.top = 0; overlay.style.bottom = 0;
-            
-            // Crucial: Allow clicks to pass through the overlay container
-            overlay.pickingMode = PickingMode.Ignore;
-            // Also ensure all children of the overlay don't block by default unless they are buttons/labels
-            foreach (var child in overlay.Children())
-            {
-                // We want the actual UI elements (like buttons) to still be clickable
-                // but the containers themselves should be transparent to clicks
-                if (child.name == "" || child is VisualElement && !(child is Button || child is Label))
-                {
-                    child.pickingMode = PickingMode.Ignore;
-                }
-            }
-            
-            _root.Add(overlay);
-        }
+
+        _popupLayer.Add(instance);
+        setupAction?.Invoke();
     }
 
-    #region View Setups
-
-    private void SetupMainMenu()
+    private void ClearPopup()
     {
-        var startBtn = _root.Q<Button>("btn-singleplayer");
-        if (startBtn != null)
-        {
-            startBtn.clicked += () => {
-                Debug.Log("UIManager: Start Button Clicked");
-                GameStateManager.Instance.StartGame();
-            };
-        }
-            
-        var quitBtn = _root.Q<Button>("btn-quit");
-        if (quitBtn != null)
-            quitBtn.clicked += () => Application.Quit();
+        if (_popupLayer == null) return;
+        _popupLayer.Clear();
+        _popupLayer.style.display = DisplayStyle.None;
     }
 
-    private void SetupShufflingView()
-    {
-        var header = _root.Q<Label>();
-        if (header != null) header.text = "Shuffling Roles...";
-        
-        var roleLbl = _root.Q<Label>("lbl-assigned-role");
-        if (roleLbl != null) roleLbl.text = "???";
-        
-        var iconLbl = _root.Q<Label>("icon-assigned-role");
-        if (iconLbl != null) iconLbl.text = "🎲";
-        
-        var continueBtn = _root.Q<Button>("btn-continue");
-        if (continueBtn != null) continueBtn.style.display = DisplayStyle.None;
-    }
+    #region Table Sync & Chit Animations
 
-    private void SetupRoleReveal()
-    {
-        var player = GameManager.Instance.HumanPlayer;
-        if (player == null)
-        {
-            Debug.LogError("UIManager: Human Player is NULL in SetupRoleReveal!");
-            return;
-        }
-
-        Debug.Log($"UIManager: Showing Role Reveal for {player.Name} - Role: {player.Role}");
-
-        var roleLbl = _root.Q<Label>("lbl-assigned-role");
-        if (roleLbl != null) roleLbl.text = "YOU ARE: " + player.Role.ToString();
-        
-        var iconLbl = _root.Q<Label>("icon-assigned-role");
-        if (iconLbl != null) iconLbl.text = GetRoleEmoji(player.Role);
-        
-        var continueBtn = _root.Q<Button>("btn-continue");
-        if (continueBtn != null)
-        {
-            continueBtn.style.display = DisplayStyle.Flex;
-            continueBtn.clicked += () => {
-                Debug.Log("UIManager: Role Reveal Continue Button Clicked");
-                GameStateManager.Instance.OnRoleRevealComplete();
-            };
-        }
-        else
-        {
-            Debug.LogError("UIManager: Continue Button NOT FOUND in RoleRevealUI!");
-        }
-    }
-
-    private void SetupGameHUD()
+    private void SyncTableState(GameState state)
     {
         if (GameManager.Instance == null) return;
+
+        bool inMatch = state != GameState.Menu;
+
+        var topBar = _root.Q<VisualElement>("hud-top-bar");
+        if (topBar != null)
+            topBar.style.display = inMatch ? DisplayStyle.Flex : DisplayStyle.None;
+
+        var roundLbl = _root.Q<Label>("lbl-round-counter");
+        if (roundLbl != null)
+            roundLbl.text = $"Round {Mathf.Max(1, GameManager.Instance.CurrentRound)} / {GameManager.Instance.TotalRounds}";
 
         var targetLbl = _root.Q<Label>("lbl-current-target");
         if (targetLbl != null)
         {
             RoleType target = GameManager.Instance.CurrentTarget;
             targetLbl.text = $"Target: {target}";
-            
-            // Apply role color class
             targetLbl.RemoveFromClassList("role-chor");
             targetLbl.RemoveFromClassList("role-dakat");
             targetLbl.AddToClassList(target == RoleType.CHOR ? "role-chor" : "role-dakat");
         }
-        
-        var roundLbl = _root.Q<Label>("lbl-round-counter");
-        if (roundLbl != null)
+
+        var statusLbl = _root.Q<Label>("lbl-table-status");
+        if (statusLbl != null)
         {
-            roundLbl.text = $"Round {GameManager.Instance.CurrentRound} / {GameManager.Instance.TotalRounds}";
+            statusLbl.text = state switch
+            {
+                GameState.Menu => "Chor Police Table",
+                GameState.Shuffling => "Shuffling Chits...",
+                GameState.RoleReveal => "Chits Dealt!",
+                GameState.PolicePick => GameManager.Instance.PolicePlayer != null && !GameManager.Instance.PolicePlayer.IsAI
+                    ? $"Arrest the {GameManager.Instance.CurrentTarget}!"
+                    : "Police is deliberating...",
+                GameState.RevealResult => GameManager.Instance.DidPoliceWin ? "Target Arrested!" : "Wrong Arrest!",
+                GameState.Scorecard => "Round Complete",
+                GameState.GameOver => "Match Finished",
+                _ => "Chor Police"
+            };
         }
 
-        // Sync player cards
         var players = GameManager.Instance.Players;
-        for (int i = 0; i < players.Count; i++)
+        for (int i = 0; i < players.Count && i < 4; i++)
         {
-            var card = _root.Q<VisualElement>($"card-{i}");
-            if (card == null) continue;
+            var seat = _root.Q<VisualElement>($"seat-{i}");
+            if (seat == null) continue;
 
-            var nameLbl = card.Q<Label>($"lbl-name-{i}");
+            seat.RemoveFromClassList("seat--selectable");
+            seat.RemoveFromClassList("seat--selected");
+            seat.RemoveFromClassList("seat--police");
+
+            var nameLbl = seat.Q<Label>($"lbl-name-{i}");
             if (nameLbl != null) nameLbl.text = players[i].Name;
 
-            var iconLbl = card.Q<Label>($"icon-role-{i}");
-            if (iconLbl != null)
+            var scoreLbl = seat.Q<Label>($"lbl-score-{i}");
+            if (scoreLbl != null) scoreLbl.text = $"{players[i].Score} pts";
+
+            var deltaLbl = seat.Q<Label>($"lbl-delta-{i}");
+            if (deltaLbl != null)
             {
-                // Only show role if it's the human player or we are in reveal result state
-                if (!players[i].IsAI || GameStateManager.Instance.CurrentState == GameState.RevealResult)
-                {
-                    iconLbl.text = GetRoleEmoji(players[i].Role);
-                    iconLbl.RemoveFromClassList("role-police");
-                    iconLbl.RemoveFromClassList("role-chor");
-                    iconLbl.RemoveFromClassList("role-babu");
-                    iconLbl.RemoveFromClassList("role-dakat");
-                    iconLbl.AddToClassList("role-" + players[i].Role.ToString().ToLower());
-                }
-                else
-                {
-                    iconLbl.text = "?";
-                }
+                bool showDelta = (state == GameState.RevealResult || state == GameState.Scorecard) && players[i].LastRoundPoints > 0;
+                deltaLbl.style.display = showDelta ? DisplayStyle.Flex : DisplayStyle.None;
+                if (showDelta) deltaLbl.text = $"+{players[i].LastRoundPoints}";
+            }
+
+            bool showRole =
+                state == GameState.RevealResult ||
+                state == GameState.Scorecard ||
+                (state != GameState.Menu && state != GameState.Shuffling && !players[i].IsAI) ||
+                (state == GameState.PolicePick && players[i].Role == RoleType.POLICE);
+
+            if (state == GameState.PolicePick && players[i].Role == RoleType.POLICE)
+            {
+                seat.AddToClassList("seat--police");
+            }
+
+            var roleIcon = seat.Q<VisualElement>($"icon-role-{i}");
+            var roleLbl = seat.Q<Label>($"lbl-role-{i}");
+            if (showRole)
+            {
+                SetRoleIconClass(roleIcon, players[i].Role);
+                if (roleLbl != null) roleLbl.text = players[i].Role.ToString();
+            }
+            else
+            {
+                SetHiddenRoleIconClass(roleIcon);
+                if (roleLbl != null) roleLbl.text = state == GameState.Shuffling ? "Dealing" : "Hidden";
             }
         }
+    }
+
+    private void StartOnTableShuffleAndDeal()
+    {
+        _shuffleTick = 0;
+        PositionChitsAtCenter();
+
+        // Phase 1 (0..1.4s): Shuffle chits in the center arena on the table
+        // Phase 2 (1.4s..2.2s): Move chits toward the 4 adjacent corner player avatars
+        _shuffleAnimTask = _root.schedule.Execute(() =>
+        {
+            _shuffleTick++;
+            if (_shuffleTick <= 8)
+            {
+                float jitterScale = _boardSize * 0.025f;
+                for (int i = 0; i < 4; i++)
+                {
+                    if (_chits[i] == null) continue;
+                    int slot = (i + _shuffleTick) % 4;
+                    float jitterX = Random.Range(-jitterScale, jitterScale);
+                    float jitterY = Random.Range(-jitterScale, jitterScale);
+                    _chits[i].style.left = CenterClusterRatios[slot].x * _boardSize + jitterX;
+                    _chits[i].style.top = CenterClusterRatios[slot].y * _boardSize + jitterY;
+                    _chits[i].style.rotate = new Rotate(Random.Range(-25f, 25f));
+                }
+            }
+            else if (_shuffleTick == 9)
+            {
+                var statusLbl = _root.Q<Label>("lbl-table-status");
+                if (statusLbl != null) statusLbl.text = "Dealing Chits to Players...";
+                PlaceChitsAtCorners();
+            }
+        }).Every(160);
+    }
+
+    private void StopShuffleAnimation()
+    {
+        if (_shuffleAnimTask != null)
+        {
+            _shuffleAnimTask.Pause();
+            _shuffleAnimTask = null;
+        }
+    }
+
+    private void PositionChitsAtCenter()
+    {
+        _chitsAtCorners = false;
+        for (int i = 0; i < 4; i++)
+        {
+            if (_chits[i] == null) continue;
+            _chits[i].style.display = DisplayStyle.Flex;
+            _chits[i].style.left = CenterClusterRatios[i].x * _boardSize;
+            _chits[i].style.top = CenterClusterRatios[i].y * _boardSize;
+            _chits[i].style.rotate = new Rotate((i - 1.5f) * 8f);
+        }
+    }
+
+    private void PlaceChitsAtCorners()
+    {
+        _chitsAtCorners = true;
+        for (int i = 0; i < 4; i++)
+        {
+            if (_chits[i] == null) continue;
+            _chits[i].style.display = DisplayStyle.Flex;
+            _chits[i].style.left = CornerChitRatios[i].x * _boardSize;
+            _chits[i].style.top = CornerChitRatios[i].y * _boardSize;
+            _chits[i].style.rotate = new Rotate(0f);
+        }
+    }
+
+    #endregion
+
+    #region Popup Setups
+
+    private void SetupMainMenu()
+    {
+        var noticeLbl = _popupLayer.Q<Label>("lbl-menu-notice");
+
+        var startBtn = _popupLayer.Q<Button>("btn-singleplayer");
+        if (startBtn != null)
+            startBtn.clicked += () => ShowPopup(matchSetupAsset, SetupMatchSetup);
+
+        var rulesBtn = _popupLayer.Q<Button>("btn-how-to-play");
+        if (rulesBtn != null)
+            rulesBtn.clicked += () => ShowPopup(howToPlayAsset, SetupHowToPlayPopup);
+
+        var mpBtn = _popupLayer.Q<Button>("btn-multiplayer");
+        if (mpBtn != null && noticeLbl != null)
+            mpBtn.clicked += () => { noticeLbl.text = "Online Multiplayer is planned for Phase 2!"; noticeLbl.style.display = DisplayStyle.Flex; };
+
+        var localBtn = _popupLayer.Q<Button>("btn-local");
+        if (localBtn != null && noticeLbl != null)
+            localBtn.clicked += () => { noticeLbl.text = "Local Wi-Fi/Bluetooth is planned for Phase 3!"; noticeLbl.style.display = DisplayStyle.Flex; };
+
+        var quitBtn = _popupLayer.Q<Button>("btn-quit");
+        if (quitBtn != null)
+            quitBtn.clicked += () => Application.Quit();
+    }
+
+    private void SetupMatchSetup()
+    {
+        var nameField = _popupLayer.Q<TextField>("txt-player-name");
+        if (nameField != null) nameField.value = _pendingPlayerName;
+
+        var r5 = _popupLayer.Q<Button>("btn-rounds-5");
+        var r10 = _popupLayer.Q<Button>("btn-rounds-10");
+        void RefreshRoundChips()
+        {
+            r5?.EnableInClassList("btn-chip--active", _pendingRounds == 5);
+            r10?.EnableInClassList("btn-chip--active", _pendingRounds == 10);
+        }
+        RefreshRoundChips();
+        if (r5 != null) r5.clicked += () => { _pendingRounds = 5; RefreshRoundChips(); };
+        if (r10 != null) r10.clicked += () => { _pendingRounds = 10; RefreshRoundChips(); };
+
+        var dEasy = _popupLayer.Q<Button>("btn-diff-easy");
+        var dNormal = _popupLayer.Q<Button>("btn-diff-normal");
+        var dHard = _popupLayer.Q<Button>("btn-diff-hard");
+        void RefreshDiffChips()
+        {
+            dEasy?.EnableInClassList("btn-chip--active", Mathf.Approximately(_pendingAIDifficulty, 0.2f));
+            dNormal?.EnableInClassList("btn-chip--active", Mathf.Approximately(_pendingAIDifficulty, 0.35f));
+            dHard?.EnableInClassList("btn-chip--active", Mathf.Approximately(_pendingAIDifficulty, 0.65f));
+        }
+        RefreshDiffChips();
+        if (dEasy != null) dEasy.clicked += () => { _pendingAIDifficulty = 0.2f; RefreshDiffChips(); };
+        if (dNormal != null) dNormal.clicked += () => { _pendingAIDifficulty = 0.35f; RefreshDiffChips(); };
+        if (dHard != null) dHard.clicked += () => { _pendingAIDifficulty = 0.65f; RefreshDiffChips(); };
+
+        var backBtn = _popupLayer.Q<Button>("btn-back-menu");
+        if (backBtn != null)
+            backBtn.clicked += () => ShowPopup(mainMenuAsset, SetupMainMenu);
+
+        var startBtn = _popupLayer.Q<Button>("btn-start-match");
+        if (startBtn != null)
+        {
+            startBtn.clicked += () =>
+            {
+                if (nameField != null && !string.IsNullOrWhiteSpace(nameField.value))
+                    _pendingPlayerName = nameField.value.Trim();
+
+                if (AIManager.Instance != null)
+                    AIManager.Instance.SetDifficulty(_pendingAIDifficulty);
+
+                GameStateManager.Instance.StartGame(_pendingPlayerName, _pendingRounds);
+            };
+        }
+    }
+
+    private void SetupHowToPlayPopup()
+    {
+        var closeBtn = _popupLayer.Q<Button>("btn-close-rules");
+        if (closeBtn != null)
+        {
+            closeBtn.clicked += () =>
+            {
+                if (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Menu)
+                    ShowPopup(mainMenuAsset, SetupMainMenu);
+                else
+                    RestoreActiveStatePopup();
+            };
+        }
+    }
+
+    private void SetupPausePopup()
+    {
+        var resumeBtn = _popupLayer.Q<Button>("btn-resume");
+        if (resumeBtn != null)
+            resumeBtn.clicked += RestoreActiveStatePopup;
+
+        var restartBtn = _popupLayer.Q<Button>("btn-restart");
+        if (restartBtn != null)
+            restartBtn.clicked += () => GameStateManager.Instance.StartGame(_pendingPlayerName, _pendingRounds);
+
+        var menuBtn = _popupLayer.Q<Button>("btn-pause-menu");
+        if (menuBtn != null)
+            menuBtn.clicked += () => GameStateManager.Instance.ReturnToMenu();
+    }
+
+    private void RestoreActiveStatePopup()
+    {
+        if (GameStateManager.Instance == null)
+        {
+            ClearPopup();
+            return;
+        }
+
+        HandleStateChange(GameStateManager.Instance.CurrentState);
+    }
+
+    private void SetupRoleReveal()
+    {
+        var player = GameManager.Instance.HumanPlayer;
+        if (player == null) return;
+
+        var roleLbl = _popupLayer.Q<Label>("lbl-assigned-role");
+        if (roleLbl != null) roleLbl.text = $"YOU ARE: {player.Role}";
+
+        var iconEl = _popupLayer.Q<VisualElement>("icon-assigned-role");
+        SetRoleIconClass(iconEl, player.Role);
+
+        var objLbl = _popupLayer.Q<Label>("lbl-role-objective");
+        if (objLbl != null)
+        {
+            RoleType target = GameManager.Instance.CurrentTarget;
+            objLbl.text = player.Role switch
+            {
+                RoleType.POLICE => $"Catch the {target} on the table!",
+                RoleType.BABU => "Stay calm — Babu earns 1000 pts.",
+                RoleType.CHOR => target == RoleType.CHOR ? "You are the Target! Don't get caught!" : "Safe this round (Target is DAKAT).",
+                RoleType.DAKAT => target == RoleType.DAKAT ? "You are the Target! Don't get caught!" : "Safe this round (Target is CHOR).",
+                _ => ""
+            };
+        }
+
+        var continueBtn = _popupLayer.Q<Button>("btn-continue");
+        if (continueBtn != null)
+            continueBtn.clicked += () => GameStateManager.Instance.OnRoleRevealComplete();
     }
 
     private void SetupPolicePick()
@@ -262,84 +609,76 @@ public class UIManager : MonoBehaviour
         if (police == null) return;
 
         bool isHumanPolice = !police.IsAI;
-        var promptLbl = _root.Q<Label>("lbl-prompt");
-        var confirmBtn = _root.Q<Button>("btn-confirm-arrest");
+        var promptLbl = _popupLayer.Q<Label>("lbl-prompt");
+        var confirmBtn = _popupLayer.Q<Button>("btn-confirm-arrest");
 
         if (confirmBtn != null) confirmBtn.SetEnabled(false);
 
         if (isHumanPolice)
         {
-            if (promptLbl != null) promptLbl.text = $"You are the Police! Catch the {GameManager.Instance.CurrentTarget}!";
-            
-            // Make other cards selectable
-            PlayerData selectedPlayer = null;
+            _selectedSuspect = null;
+            if (promptLbl != null) promptLbl.text = $"You are Police! Tap a corner seat to arrest the {GameManager.Instance.CurrentTarget}.";
+
             var players = GameManager.Instance.Players;
-            for (int i = 0; i < players.Count; i++)
+            for (int i = 0; i < players.Count && i < 4; i++)
             {
                 if (players[i].Role == RoleType.POLICE) continue;
 
-                var card = _root.Q<VisualElement>($"card-{i}");
-                if (card == null) continue;
-
-                card.AddToClassList("player-card--selectable");
-                
-                int index = i;
-                card.RegisterCallback<ClickEvent>(evt => {
-                    // Deselect others
-                    _root.Query<VisualElement>(className: "player-card--selected").ForEach(el => el.RemoveFromClassList("player-card--selected"));
-                    
-                    // Select this
-                    card.AddToClassList("player-card--selected");
-                    selectedPlayer = players[index];
-                    if (confirmBtn != null) confirmBtn.SetEnabled(true);
-                });
+                var seat = _root.Q<VisualElement>($"seat-{i}");
+                if (seat != null)
+                {
+                    seat.AddToClassList("seat--selectable");
+                }
             }
 
             if (confirmBtn != null)
             {
-                confirmBtn.clicked += () => {
-                    if (selectedPlayer != null)
-                        GameStateManager.Instance.OnPolicePickComplete(selectedPlayer);
+                confirmBtn.style.display = DisplayStyle.Flex;
+                confirmBtn.clicked += () =>
+                {
+                    if (_selectedSuspect != null)
+                        GameStateManager.Instance.OnPolicePickComplete(_selectedSuspect);
                 };
             }
         }
         else
         {
-            if (promptLbl != null) promptLbl.text = "Police is thinking...";
+            if (promptLbl != null) promptLbl.text = $"{police.Name} is the Police and is choosing a suspect...";
             if (confirmBtn != null) confirmBtn.style.display = DisplayStyle.None;
         }
     }
 
     private void SetupScoreboard()
     {
-        var container = _root.Q<VisualElement>("score-rows-container");
-        if (container == null) return;
-
-        container.Clear();
-        var players = GameManager.Instance.Players;
-
-        foreach (var p in players)
+        var container = _popupLayer.Q<VisualElement>("score-rows-container");
+        if (container != null)
         {
-            var row = new VisualElement();
-            row.AddToClassList("scoreboard-row");
+            container.Clear();
+            foreach (var p in GameManager.Instance.Players)
+            {
+                var row = new VisualElement();
+                row.AddToClassList("scoreboard-row");
 
-            var nameCell = new Label(p.Name); nameCell.AddToClassList("scoreboard-cell");
-            var roleCell = new Label(p.Role.ToString()); roleCell.AddToClassList("scoreboard-cell");
-            
-            // For points this round, we'd ideally have that stored. For now let's just show total.
-            var pointsCell = new Label("-"); pointsCell.AddToClassList("scoreboard-cell");
-            var totalCell = new Label(p.Score.ToString()); totalCell.AddToClassList("scoreboard-cell");
+                var nameCell = new Label(p.Name); nameCell.AddToClassList("scoreboard-cell");
+                var roleCell = new Label(p.Role.ToString()); roleCell.AddToClassList("scoreboard-cell");
+                var roundCell = new Label($"+{p.LastRoundPoints}"); roundCell.AddToClassList("scoreboard-cell");
+                var totalCell = new Label(p.Score.ToString()); totalCell.AddToClassList("scoreboard-cell");
 
-            row.Add(nameCell);
-            row.Add(roleCell);
-            row.Add(pointsCell);
-            row.Add(totalCell);
-            container.Add(row);
+                row.Add(nameCell);
+                row.Add(roleCell);
+                row.Add(roundCell);
+                row.Add(totalCell);
+                container.Add(row);
+            }
         }
 
-        var nextBtn = _root.Q<Button>("btn-next-round");
+        var nextBtn = _popupLayer.Q<Button>("btn-next-round");
         if (nextBtn != null)
+        {
+            bool isLastRound = GameManager.Instance.CurrentRound >= GameManager.Instance.TotalRounds;
+            nextBtn.text = isLastRound ? "Final Results" : "Next Round";
             nextBtn.clicked += () => GameStateManager.Instance.OnScorecardComplete();
+        }
     }
 
     private void SetupGameOver()
@@ -347,10 +686,10 @@ public class UIManager : MonoBehaviour
         var leaderboard = GameManager.Instance.GetLeaderboard();
         var winner = leaderboard.FirstOrDefault();
 
-        var winnerLbl = _root.Q<Label>("lbl-winner");
+        var winnerLbl = _popupLayer.Q<Label>("lbl-winner");
         if (winnerLbl != null && winner != null) winnerLbl.text = $"{winner.Name} Wins!";
 
-        var container = _root.Q<VisualElement>("final-score-rows-container");
+        var container = _popupLayer.Q<VisualElement>("final-score-rows-container");
         if (container != null)
         {
             container.Clear();
@@ -361,8 +700,8 @@ public class UIManager : MonoBehaviour
                 row.AddToClassList("scoreboard-row");
 
                 var rankCell = new Label($"#{i + 1}"); rankCell.AddToClassList("scoreboard-cell"); rankCell.style.width = Length.Percent(15);
-                var nameCell = new Label(p.Name); nameCell.AddToClassList("scoreboard-cell"); nameCell.style.width = Length.Percent(40);
-                var scoreCell = new Label(p.Score.ToString()); scoreCell.AddToClassList("scoreboard-cell"); scoreCell.style.width = Length.Percent(45); scoreCell.style.unityTextAlign = TextAnchor.MiddleRight;
+                var nameCell = new Label(p.Name); nameCell.AddToClassList("scoreboard-cell"); nameCell.style.width = Length.Percent(45);
+                var scoreCell = new Label(p.Score.ToString()); scoreCell.AddToClassList("scoreboard-cell"); scoreCell.style.width = Length.Percent(40); scoreCell.style.unityTextAlign = TextAnchor.MiddleRight;
 
                 row.Add(rankCell);
                 row.Add(nameCell);
@@ -371,48 +710,77 @@ public class UIManager : MonoBehaviour
             }
         }
 
-        var playAgainBtn = _root.Q<Button>("btn-play-again");
+        var playAgainBtn = _popupLayer.Q<Button>("btn-play-again");
         if (playAgainBtn != null)
-            playAgainBtn.clicked += () => GameStateManager.Instance.StartGame();
+            playAgainBtn.clicked += () => GameStateManager.Instance.StartGame(_pendingPlayerName, _pendingRounds);
 
-        var mainMenuBtn = _root.Q<Button>("btn-main-menu");
+        var mainMenuBtn = _popupLayer.Q<Button>("btn-main-menu");
         if (mainMenuBtn != null)
             mainMenuBtn.clicked += () => GameStateManager.Instance.ReturnToMenu();
     }
 
     #endregion
 
-    private void HandleRevealResultEvent(bool didWin, PlayerData pickedTarget, RoleType target)
+    private void OnCornerSeatClicked(int seatIndex)
     {
-        // Update Result Overlay UI
-        var statusLbl = _root.Q<Label>("lbl-result-status");
-        if (statusLbl != null)
-        {
-            statusLbl.text = didWin ? $"Police Caught the {target}!" : $"Wrong! Innocent {pickedTarget.Role} was arrested!";
-        }
+        if (GameStateManager.Instance == null || GameStateManager.Instance.CurrentState != GameState.PolicePick)
+            return;
 
-        var nameLbl = _root.Q<Label>("lbl-revealed-name");
-        if (nameLbl != null) nameLbl.text = pickedTarget.Name;
+        var players = GameManager.Instance.Players;
+        if (seatIndex < 0 || seatIndex >= players.Count) return;
+        if (players[seatIndex].Role == RoleType.POLICE) return;
 
-        var iconLbl = _root.Q<Label>("icon-revealed-role");
-        if (iconLbl != null) iconLbl.text = GetRoleEmoji(pickedTarget.Role);
+        var seat = _root.Q<VisualElement>($"seat-{seatIndex}");
+        if (seat == null || !seat.ClassListContains("seat--selectable")) return;
 
-        var roleNameLbl = _root.Q<Label>("lbl-revealed-role");
-        if (roleNameLbl != null) roleNameLbl.text = pickedTarget.Role.ToString();
+        _root.Query<VisualElement>(className: "seat--selected").ForEach(el => el.RemoveFromClassList("seat--selected"));
+        seat.AddToClassList("seat--selected");
+        _selectedSuspect = players[seatIndex];
 
-        // Reveal all roles on HUD
-        SetupGameHUD();
+        var confirmBtn = _popupLayer?.Q<Button>("btn-confirm-arrest");
+        if (confirmBtn != null) confirmBtn.SetEnabled(true);
     }
 
-    private string GetRoleEmoji(RoleType role)
+    private void ShowRevealResultPopup(bool didWin, PlayerData pickedTarget, RoleType target)
     {
-        switch (role)
+        if (pickedTarget == null) return;
+
+        ShowPopup(revealResultAsset, () =>
         {
-            case RoleType.POLICE: return "👮";
-            case RoleType.CHOR: return "🕵️";
-            case RoleType.BABU: return "💼";
-            case RoleType.DAKAT: return "🧨";
-            default: return "?";
-        }
+            var statusLbl = _popupLayer.Q<Label>("lbl-result-status");
+            if (statusLbl != null)
+            {
+                statusLbl.text = didWin
+                    ? $"Police Caught the {target}!"
+                    : $"Wrong Arrest! {pickedTarget.Name} was {pickedTarget.Role}.";
+            }
+
+            var nameLbl = _popupLayer.Q<Label>("lbl-revealed-name");
+            if (nameLbl != null) nameLbl.text = pickedTarget.Name;
+
+            var iconEl = _popupLayer.Q<VisualElement>("icon-revealed-role");
+            SetRoleIconClass(iconEl, pickedTarget.Role);
+
+            var roleNameLbl = _popupLayer.Q<Label>("lbl-revealed-role");
+            if (roleNameLbl != null) roleNameLbl.text = pickedTarget.Role.ToString();
+
+            var viewScoresBtn = _popupLayer.Q<Button>("btn-view-scores");
+            if (viewScoresBtn != null)
+                viewScoresBtn.clicked += () => GameStateManager.Instance.OnResultRevealComplete();
+        });
+    }
+
+    private void SetRoleIconClass(VisualElement element, RoleType role)
+    {
+        if (element == null) return;
+        foreach (var cls in RoleImageClasses) element.RemoveFromClassList(cls);
+        element.AddToClassList("role-img-" + role.ToString().ToLower());
+    }
+
+    private void SetHiddenRoleIconClass(VisualElement element)
+    {
+        if (element == null) return;
+        foreach (var cls in RoleImageClasses) element.RemoveFromClassList(cls);
+        element.AddToClassList("role-img-hidden");
     }
 }

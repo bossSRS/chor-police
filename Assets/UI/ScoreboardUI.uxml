@@ -4,19 +4,21 @@
     xmlns:ui="UnityEngine.UIElements"
     xsi:noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd">
     <ui:Style src="ChorPoliceStyles.uss" />
-    <ui:VisualElement class="panel-container" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0;">
-        <ui:Label text="Round Scores" class="title-text" />
-        <ui:VisualElement class="scoreboard-table">
-            <ui:VisualElement class="scoreboard-row scoreboard-header">
-                <ui:Label text="Player" class="scoreboard-cell scoreboard-header" />
-                <ui:Label text="Role" class="scoreboard-cell scoreboard-header" />
-                <ui:Label text="Points" class="scoreboard-cell scoreboard-header" />
-                <ui:Label text="Total" class="scoreboard-cell scoreboard-header" />
+    <ui:VisualElement class="popup-backdrop">
+        <ui:VisualElement class="popup-card">
+            <ui:Label text="Round Scores" class="header-text" />
+            <ui:VisualElement class="scoreboard-table">
+                <ui:VisualElement class="scoreboard-row scoreboard-header">
+                    <ui:Label text="Player" class="scoreboard-cell scoreboard-header" />
+                    <ui:Label text="Role" class="scoreboard-cell scoreboard-header" />
+                    <ui:Label text="Round" class="scoreboard-cell scoreboard-header" />
+                    <ui:Label text="Total" class="scoreboard-cell scoreboard-header" />
+                </ui:VisualElement>
+                <ui:VisualElement name="score-rows-container" style="flex-grow: 1;">
+                    <!-- Rows injected by UIManager -->
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="score-rows-container" style="flex-grow: 1;">
-                <!-- Rows will be injected here -->
-            </ui:VisualElement>
+            <ui:Button name="btn-next-round" text="Next Round" class="btn-primary" />
         </ui:VisualElement>
-        <ui:Button name="btn-next-round" text="Next Round" class="btn-primary" style="margin-top: 32px;" />
     </ui:VisualElement>
 </ui:UXML>

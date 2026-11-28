@@ -8,6 +8,7 @@ public class PlayerData
     public string Name;
     public RoleType Role;
     public int Score;
+    public int LastRoundPoints;
     public bool IsAI;
 
     public PlayerData(int id, string name)
@@ -15,6 +16,7 @@ public class PlayerData
         ID = id;
         Name = name;
         Score = 0;
+        LastRoundPoints = 0;
         IsAI = false;
     }
 

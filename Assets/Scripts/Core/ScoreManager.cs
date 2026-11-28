@@ -15,25 +15,29 @@ public class ScoreManager : BaseManager
     {
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
+
+        EnsureConfig();
     }
 
     public override void Init()
     {
         Debug.Log("ScoreManager Init()");
+        EnsureConfig();
+    }
 
-        // Load ScoreConfig from Resources if not assigned
-        if (Config == null)
+    private void EnsureConfig()
+    {
+        if (Config != null) return;
+
+        Config = Resources.Load<ScoreConfig>("ScoreConfig");
+        if (Config != null)
         {
-            Config = Resources.Load<ScoreConfig>("ScoreConfig");
-            if (Config != null)
-            {
-                Debug.Log("ScoreManager: Loaded ScoreConfig from Resources");
-            }
-            else
-            {
-                Debug.LogWarning("ScoreConfig not assigned to ScoreManager. Using default values.");
-                // Note: In Unity, the ScoreConfig should be assigned via Inspector or in Resources folder
-            }
+            Debug.Log("ScoreManager: Loaded ScoreConfig from Resources");
+        }
+        else
+        {
+            Debug.LogWarning("ScoreConfig not assigned to ScoreManager. Creating runtime default ScoreConfig.");
+            Config = ScriptableObject.CreateInstance<ScoreConfig>();
         }
     }
 }

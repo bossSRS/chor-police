@@ -4,8 +4,10 @@
     xmlns:ui="UnityEngine.UIElements"
     xsi:noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd">
     <ui:Style src="ChorPoliceStyles.uss" />
-    <ui:VisualElement style="position: absolute; bottom: 40px; left: 0; right: 0; align-items: center;">
-        <ui:Label name="lbl-prompt" text="You are the Police! Catch the CHOR!" class="header-text" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.5);" />
-        <ui:Button name="btn-confirm-arrest" text="Confirm Arrest" class="btn-primary" />
+    <ui:VisualElement class="police-action-bar" picking-mode="Ignore">
+        <ui:VisualElement class="police-action-pill">
+            <ui:Label name="lbl-prompt" text="Tap a corner player to arrest the CHOR!" class="normal-text" style="margin: 4px 10px; -unity-text-align: middle-center;" />
+            <ui:Button name="btn-confirm-arrest" text="Confirm Arrest" class="btn-primary" style="max-width: 190px; margin: 4px;" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -60,9 +60,30 @@ public class GameManager : BaseManager
 
     public void StartNewGame()
     {
+        StartNewGame(HumanPlayer != null ? HumanPlayer.Name : "Player", TotalRounds);
+    }
+
+    public void StartNewGame(string humanName, int totalRounds)
+    {
+        TotalRounds = Mathf.Clamp(totalRounds, 1, 20);
+        if (Players.Count == 0)
+        {
+            InitializePlayers();
+        }
+        if (HumanPlayer != null && !string.IsNullOrWhiteSpace(humanName))
+        {
+            HumanPlayer.Name = humanName.Trim();
+        }
+
         CurrentRound = 1;
+        PickedTarget = null;
+        DidPoliceWin = false;
+        if (RoundManager.Instance != null)
+        {
+            RoundManager.Instance.currentTarget = RoleType.CHOR;
+        }
         ResetScores();
-        Debug.Log("New Game Started");
+        Debug.Log($"New Game Started: {HumanPlayer?.Name}, Rounds: {TotalRounds}");
     }
 
     public void StartNextRound()
@@ -86,6 +107,8 @@ public class GameManager : BaseManager
     {
         foreach (var player in Players)
         {
+            int previousScore = player.Score;
+
             switch (player.Role)
             {
                 case RoleType.BABU:
@@ -103,6 +126,8 @@ public class GameManager : BaseManager
                     scorer.CalculateScore(player, DidPoliceWin, CurrentTarget);
                     break;
             }
+
+            player.LastRoundPoints = player.Score - previousScore;
         }
     }
 
@@ -126,7 +151,10 @@ public class GameManager : BaseManager
     private void ResetScores()
     {
         foreach (var player in Players)
+        {
             player.Score = 0;
+            player.LastRoundPoints = 0;
+        }
     }
 
     public override void ResetManager()

@@ -54,9 +54,26 @@ public class AIManager : MonoBehaviour
 
         aiPlayers[player] = aiComponent;
         aiComponent.Initialize(player);
+        ApplySettings(aiComponent);
+    }
 
-        // Apply global settings
-        // Note: You could expose the AIPlayer settings as public and set them here
+    public void SetDifficulty(float correctPickChance)
+    {
+        globalCorrectPickChance = Mathf.Clamp01(correctPickChance);
+        foreach (var kvp in aiPlayers)
+        {
+            if (kvp.Value != null)
+            {
+                kvp.Value.correctPickChance = globalCorrectPickChance;
+            }
+        }
+    }
+
+    private void ApplySettings(AIPlayer aiComponent)
+    {
+        aiComponent.correctPickChance = globalCorrectPickChance;
+        aiComponent.minThinkTime = minThinkTime;
+        aiComponent.maxThinkTime = maxThinkTime;
     }
 
     /// <summary>

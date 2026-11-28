@@ -4,22 +4,24 @@
     xmlns:ui="UnityEngine.UIElements"
     xsi:noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd">
     <ui:Style src="ChorPoliceStyles.uss" />
-    <ui:VisualElement class="panel-container" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0;">
-        <ui:Label text="GAME OVER" class="title-text" />
-        <ui:Label name="lbl-winner" text="Player 1 Wins!" class="header-text text-highlight" />
-        <ui:VisualElement class="scoreboard-table" style="margin-bottom: 32px;">
-            <ui:VisualElement class="scoreboard-row scoreboard-header">
-                <ui:Label text="Rank" class="scoreboard-cell scoreboard-header" style="width: 15%;" />
-                <ui:Label text="Player" class="scoreboard-cell scoreboard-header" style="width: 40%;" />
-                <ui:Label text="Final Score" class="scoreboard-cell scoreboard-header" style="width: 45%; -unity-text-align: middle-right;" />
+    <ui:VisualElement class="popup-backdrop">
+        <ui:VisualElement class="popup-card">
+            <ui:Label text="GAME OVER" class="title-text" />
+            <ui:Label name="lbl-winner" text="Player Wins!" class="header-text text-highlight" />
+            <ui:VisualElement class="scoreboard-table">
+                <ui:VisualElement class="scoreboard-row scoreboard-header">
+                    <ui:Label text="Rank" class="scoreboard-cell scoreboard-header" style="width: 15%;" />
+                    <ui:Label text="Player" class="scoreboard-cell scoreboard-header" style="width: 45%;" />
+                    <ui:Label text="Final Score" class="scoreboard-cell scoreboard-header" style="width: 40%; -unity-text-align: middle-right;" />
+                </ui:VisualElement>
+                <ui:VisualElement name="final-score-rows-container" style="flex-grow: 1;">
+                    <!-- Rows injected by UIManager -->
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="final-score-rows-container" style="flex-grow: 1;">
-                <!-- Rows will be injected here -->
+            <ui:VisualElement class="btn-row">
+                <ui:Button name="btn-play-again" text="Play Again" class="btn-primary" />
+                <ui:Button name="btn-main-menu" text="Main Menu" class="btn-secondary" />
             </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement style="flex-direction: row;">
-            <ui:Button name="btn-play-again" text="Play Again" class="btn-primary" />
-            <ui:Button name="btn-main-menu" text="Main Menu" class="btn-primary" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

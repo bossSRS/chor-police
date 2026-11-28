@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ui="UnityEngine.UIElements"
+    xsi:noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd">
+    <ui:Style src="ChorPoliceStyles.uss" />
+    <ui:VisualElement class="popup-backdrop">
+        <ui:VisualElement class="popup-card" style="max-width: 580px;">
+            <ui:Label text="How to Play" class="header-text" />
+            <ui:Label text="4 folded paper chits are shuffled on the table and dealt to the 4 corner players each round." class="subtitle-text" />
+
+            <ui:VisualElement class="scoreboard-table">
+                <ui:VisualElement class="scoreboard-row scoreboard-header">
+                    <ui:Label text="Role" class="scoreboard-cell scoreboard-header" style="width: 30%;" />
+                    <ui:Label text="Goal" class="scoreboard-cell scoreboard-header" style="width: 50%;" />
+                    <ui:Label text="Points" class="scoreboard-cell scoreboard-header" style="width: 20%; -unity-text-align: middle-right;" />
+                </ui:VisualElement>
+                <ui:VisualElement class="scoreboard-row">
+                    <ui:Label text="BABU" class="scoreboard-cell" style="width: 30%; -unity-font-style: bold; color: rgb(21, 128, 61);" />
+                    <ui:Label text="Innocent; earns points every round" class="scoreboard-cell" style="width: 50%;" />
+                    <ui:Label text="1000" class="scoreboard-cell" style="width: 20%; -unity-text-align: middle-right;" />
+                </ui:VisualElement>
+                <ui:VisualElement class="scoreboard-row">
+                    <ui:Label text="POLICE" class="scoreboard-cell" style="width: 30%; -unity-font-style: bold; color: rgb(29, 78, 216);" />
+                    <ui:Label text="Catch the round target (Chor or Dakat)" class="scoreboard-cell" style="width: 50%;" />
+                    <ui:Label text="800" class="scoreboard-cell" style="width: 20%; -unity-text-align: middle-right;" />
+                </ui:VisualElement>
+                <ui:VisualElement class="scoreboard-row">
+                    <ui:Label text="CHOR" class="scoreboard-cell" style="width: 30%; -unity-font-style: bold; color: rgb(55, 65, 81);" />
+                    <ui:Label text="Escape when Chor is the round target" class="scoreboard-cell" style="width: 50%;" />
+                    <ui:Label text="700" class="scoreboard-cell" style="width: 20%; -unity-text-align: middle-right;" />
+                </ui:VisualElement>
+                <ui:VisualElement class="scoreboard-row" style="border-bottom-width: 0;">
+                    <ui:Label text="DAKAT" class="scoreboard-cell" style="width: 30%; -unity-font-style: bold; color: rgb(185, 28, 28);" />
+                    <ui:Label text="Escape when Dakat is the round target" class="scoreboard-cell" style="width: 50%;" />
+                    <ui:Label text="600" class="scoreboard-cell" style="width: 20%; -unity-text-align: middle-right;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:Button name="btn-close-rules" text="Got It" class="btn-primary" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -38,11 +38,11 @@ public class GameStateManager : MonoBehaviour
 
         _currentState = newState;
 
+        // Notify listeners of state transition before state-entry events
+        OnStateChanged?.Invoke(newState);
+
         // Enter new state
         OnEnterState(newState);
-
-        // Notify listeners
-        OnStateChanged?.Invoke(newState);
     }
 
     private void OnExitState(GameState state)
@@ -51,6 +51,7 @@ public class GameStateManager : MonoBehaviour
         switch (state)
         {
             case GameState.Shuffling:
+                CancelInvoke(nameof(OnShuffleComplete));
                 // Stop shuffle animation
                 break;
             case GameState.PolicePick:
@@ -71,23 +72,22 @@ public class GameStateManager : MonoBehaviour
                 // Show menu
                 break;
             case GameState.Shuffling:
-                // Start 2-second shuffle animation
-                Invoke(nameof(OnShuffleComplete), 2f);
+                // Start 2.2-second on-table chit shuffle & deal animation
+                Invoke(nameof(OnShuffleComplete), 2.2f);
                 break;
             case GameState.RoleReveal:
-                // Show roles, wait for player acknowledgment
+                // Show role reveal popup over the table, wait for player acknowledgment
                 break;
             case GameState.PolicePick:
-                // Enable police pick UI
+                // Enable police pick on the table
                 break;
             case GameState.RevealResult:
-                // Trigger event for UI to show result
+                // Trigger event for UI to show result popup over the table
                 OnRevealResult?.Invoke(
                     GameManager.Instance.DidPoliceWin,
                     GameManager.Instance.PickedTarget,
                     GameManager.Instance.CurrentTarget
                 );
-                Invoke(nameof(OnResultRevealComplete), 2f);
                 break;
             case GameState.Scorecard:
                 // Show round scores
@@ -142,7 +142,7 @@ public class GameStateManager : MonoBehaviour
         Debug.LogWarning("GameStateManager: AIManager not found in scene");
     }
 
-    private void OnResultRevealComplete()
+    public void OnResultRevealComplete()
     {
         if (_currentState == GameState.RevealResult)
         {
@@ -153,7 +153,15 @@ public class GameStateManager : MonoBehaviour
     // Helper methods for state transitions
     public void StartGame()
     {
+        CancelInvoke();
         GameManager.Instance.StartNewGame();
+        ChangeState(GameState.Shuffling);
+    }
+
+    public void StartGame(string humanName, int totalRounds)
+    {
+        CancelInvoke();
+        GameManager.Instance.StartNewGame(humanName, totalRounds);
         ChangeState(GameState.Shuffling);
     }
 
@@ -192,6 +200,7 @@ public class GameStateManager : MonoBehaviour
 
     public void ReturnToMenu()
     {
+        CancelInvoke();
         GameManager.Instance.ResetGame();
         ChangeState(GameState.Menu);
     }

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ui="UnityEngine.UIElements"
+    xsi:noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd">
+    <ui:Style src="ChorPoliceStyles.uss" />
+    <ui:VisualElement class="popup-backdrop">
+        <ui:VisualElement class="popup-card">
+            <ui:Label text="Match Setup" class="header-text" />
+            <ui:Label text="Customize your solo table before dealing chits" class="subtitle-text" />
+
+            <ui:VisualElement class="form-row">
+                <ui:Label text="Your Name" class="form-label" />
+                <ui:TextField name="txt-player-name" value="Player" class="form-input" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="form-row">
+                <ui:Label text="Rounds" class="form-label" />
+                <ui:VisualElement class="chip-group">
+                    <ui:Button name="btn-rounds-5" text="5 Rounds" class="btn-chip" />
+                    <ui:Button name="btn-rounds-10" text="10 Rounds" class="btn-chip btn-chip--active" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="form-row">
+                <ui:Label text="AI Skill" class="form-label" />
+                <ui:VisualElement class="chip-group">
+                    <ui:Button name="btn-diff-easy" text="Easy" class="btn-chip" />
+                    <ui:Button name="btn-diff-normal" text="Normal" class="btn-chip btn-chip--active" />
+                    <ui:Button name="btn-diff-hard" text="Hard" class="btn-chip" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="btn-row" style="margin-top: 10px;">
+                <ui:Button name="btn-back-menu" text="Back" class="btn-secondary" />
+                <ui:Button name="btn-start-match" text="Deal Chits" class="btn-primary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

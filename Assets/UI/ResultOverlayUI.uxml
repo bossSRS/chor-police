@@ -4,12 +4,15 @@
     xmlns:ui="UnityEngine.UIElements"
     xsi:noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd">
     <ui:Style src="ChorPoliceStyles.uss" />
-    <ui:VisualElement class="panel-container" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(0,0,0,0.85);">
-        <ui:Label name="lbl-result-status" text="Police Caught the Chor!" class="title-text text-highlight" />
-        <ui:VisualElement class="player-card" style="width: 250px; height: 350px;">
-            <ui:Label name="lbl-revealed-name" text="AI 1" class="player-card-name" style="font-size: 24px;" />
-            <ui:Label name="icon-revealed-role" text="🕵️" class="player-card-icon" style="font-size: 100px;" />
-            <ui:Label name="lbl-revealed-role" text="CHOR" class="player-card-name" style="font-size: 24px; color: #374151;" />
+    <ui:VisualElement class="popup-backdrop">
+        <ui:VisualElement class="popup-card">
+            <ui:Label name="lbl-result-status" text="Police Caught the Chor!" class="header-text text-highlight" style="-unity-text-align: middle-center;" />
+            <ui:VisualElement class="chit-open-card">
+                <ui:Label name="lbl-revealed-name" text="AI 1" class="seat-name" style="font-size: 18px; color: rgb(15, 23, 42); -unity-text-align: middle-center;" />
+                <ui:VisualElement name="icon-revealed-role" class="role-emblem-large" />
+                <ui:Label name="lbl-revealed-role" text="CHOR" class="seat-name" style="font-size: 18px; color: rgb(51, 65, 85); -unity-text-align: middle-center;" />
+            </ui:VisualElement>
+            <ui:Button name="btn-view-scores" text="View Round Scores" class="btn-primary" style="margin-top: 10px;" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

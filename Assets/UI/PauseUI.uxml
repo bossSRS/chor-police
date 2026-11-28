@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ui="UnityEngine.UIElements"
+    xsi:noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd">
+    <ui:Style src="ChorPoliceStyles.uss" />
+    <ui:VisualElement class="popup-backdrop">
+        <ui:VisualElement class="popup-card">
+            <ui:Label text="Game Menu" class="header-text" />
+            <ui:Label text="Match paused over the table" class="subtitle-text" />
+            <ui:Button name="btn-resume" text="Resume Match" class="btn-primary" />
+            <ui:Button name="btn-restart" text="Restart Match" class="btn-secondary" />
+            <ui:Button name="btn-pause-menu" text="Exit to Main Menu" class="btn-secondary" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
