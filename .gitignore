@@ -58,6 +58,7 @@ ExportedObj/
 sysinfo.txt
 
 # Builds
+/CHOR POLICE/
 *.apk
 *.aab
 *.unitypackage

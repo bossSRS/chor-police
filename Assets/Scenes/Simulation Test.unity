@@ -359,13 +359,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ChorPolice.UI::UIManager
   uiDocument: {fileID: 260638605}
+  gameTableAsset: {fileID: 9197481963319205126, guid: dd06eac4e06a6ca4b80da74dde7ce7e2, type: 3}
   mainMenuAsset: {fileID: 9197481963319205126, guid: b9c771f0ab102654baeb9fd2965a0761, type: 3}
-  gameHUDAsset: {fileID: 9197481963319205126, guid: 170dad37ab1f0eb498a8512ee7520c15, type: 3}
+  matchSetupAsset: {fileID: 9197481963319205126, guid: 94482ae1a3a494948b4206a3e83d8123, type: 3}
+  howToPlayAsset: {fileID: 9197481963319205126, guid: 669050c1d3f5dce418f2678905593886, type: 3}
   roleRevealAsset: {fileID: 9197481963319205126, guid: d4879ec03563a4541b75f266af9d23bd, type: 3}
   policePickAsset: {fileID: 9197481963319205126, guid: 1b79768be7ab78c4abc844f5957fb2ac, type: 3}
   revealResultAsset: {fileID: 9197481963319205126, guid: c09a78d6351491d49b6283d04d898178, type: 3}
   scoreboardAsset: {fileID: 9197481963319205126, guid: 08213badf98b4894595483347fa23bd3, type: 3}
   gameOverAsset: {fileID: 9197481963319205126, guid: fa37341861853de42b9cf0e36040663c, type: 3}
+  pauseAsset: {fileID: 9197481963319205126, guid: e409d6bb97c1fdb42b6a1bfe6811fd1d, type: 3}
 --- !u!114 &260638605
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -380,7 +383,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
   m_PanelSettings: {fileID: 11400000, guid: 20cebfa273ceac443a79c0c5ddf6a230, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: b9c771f0ab102654baeb9fd2965a0761, type: 3}
+  sourceAsset: {fileID: 9197481963319205126, guid: dd06eac4e06a6ca4b80da74dde7ce7e2, type: 3}
   m_SortingOrder: 0
   m_Position: 0
   m_WorldSpaceSizeMode: 1
