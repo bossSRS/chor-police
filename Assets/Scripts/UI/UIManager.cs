@@ -30,12 +30,13 @@ public class UIManager : MonoBehaviour
     private VisualElement _root;
     private VisualElement _popupLayer;
     private VisualElement _tableStage;
+    private VisualElement _boardAssembly;
     private VisualElement _ludoBoard;
     private VisualElement[] _chits = new VisualElement[4];
     private IVisualElementScheduledItem _shuffleAnimTask;
     private int _shuffleTick;
     private PlayerData _selectedSuspect;
-    private float _boardSize = 560f;
+    private float _boardSize = 480f;
     private bool _chitsAtCorners = false;
 
     // Match setup selections
@@ -52,13 +53,13 @@ public class UIManager : MonoBehaviour
         new Vector2(0.495f, 0.495f)
     };
 
-    // Adjacent to each of the 4 corner player avatars
+    // Centered on the 4 colored corner pads of the board, adjacent to the outside avatars
     private static readonly Vector2[] CornerChitRatios = new Vector2[]
     {
-        new Vector2(0.23f, 0.69f), // Seat 0: Bottom-Left (Human)
-        new Vector2(0.23f, 0.21f), // Seat 1: Top-Left (AI 1)
-        new Vector2(0.675f, 0.21f), // Seat 2: Top-Right (AI 2)
-        new Vector2(0.675f, 0.69f)  // Seat 3: Bottom-Right (AI 3)
+        new Vector2(0.148f, 0.755f), // Seat 0: Bottom-Left (Human)
+        new Vector2(0.148f, 0.148f), // Seat 1: Top-Left (AI 1)
+        new Vector2(0.755f, 0.148f), // Seat 2: Top-Right (AI 2)
+        new Vector2(0.755f, 0.755f)  // Seat 3: Bottom-Right (AI 3)
     };
 
     private static readonly string[] RoleImageClasses =
@@ -136,6 +137,7 @@ public class UIManager : MonoBehaviour
 
         _popupLayer = _root.Q<VisualElement>("popup-layer");
         _tableStage = _root.Q<VisualElement>("table-stage");
+        _boardAssembly = _root.Q<VisualElement>("board-assembly");
         _ludoBoard = _root.Q<VisualElement>("ludo-board");
 
         if (_tableStage != null)
@@ -177,11 +179,12 @@ public class UIManager : MonoBehaviour
     {
         if (_root == null) return;
 
+        bool isCompact = false;
         float rootW = _root.resolvedStyle.width;
         float rootH = _root.resolvedStyle.height;
         if (!float.IsNaN(rootW) && !float.IsNaN(rootH) && rootW > 0 && rootH > 0)
         {
-            bool isCompact = rootW < 820f || rootH < 640f;
+            isCompact = rootW < 820f || rootH < 640f;
             _root.EnableInClassList("compact-ui", isCompact);
         }
 
@@ -191,7 +194,12 @@ public class UIManager : MonoBehaviour
             float stageH = _tableStage.contentRect.height;
             if (!float.IsNaN(stageW) && !float.IsNaN(stageH) && stageW > 40f && stageH > 40f)
             {
-                _boardSize = Mathf.Clamp(Mathf.Min(stageW - 12f, stageH - 12f), 260f, 640f);
+                float seatsVerticalReserve = isCompact ? 132f : 176f;
+                _boardSize = Mathf.Clamp(Mathf.Min(stageW - 12f, stageH - seatsVerticalReserve), 220f, 540f);
+                if (_boardAssembly != null)
+                {
+                    _boardAssembly.style.width = _boardSize;
+                }
                 _ludoBoard.style.width = _boardSize;
                 _ludoBoard.style.height = _boardSize;
 

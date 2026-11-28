@@ -1,18 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ui:UXML
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xmlns:ui="UnityEngine.UIElements"
-    xsi:noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd">
-    <ui:Style src="ChorPoliceStyles.uss" />
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/ChorPoliceStyles.uss?fileID=7433441132597879392&amp;guid=78ae337fc00e7424b822c18203f42b1c&amp;type=3#ChorPoliceStyles"/>
     <ui:VisualElement class="popup-backdrop">
         <ui:VisualElement class="popup-card">
-            <ui:Label text="Your Folded Chit" class="header-text" />
+            <ui:Label text="Your Folded Chit" class="header-text" style="height: 25px;"/>
             <ui:VisualElement class="chit-open-card">
-                <ui:Label name="lbl-assigned-role" text="YOU ARE: POLICE" class="seat-name" style="font-size: 19px; color: rgb(15, 23, 42); -unity-text-align: middle-center;" />
-                <ui:VisualElement name="icon-assigned-role" class="role-emblem-large" />
-                <ui:Label name="lbl-role-objective" text="Catch the CHOR!" class="seat-score" style="font-size: 14px; color: rgb(51, 65, 85); -unity-font-style: bold; -unity-text-align: middle-center;" />
+                <ui:Label name="lbl-assigned-role" text="YOU ARE: POLICE" class="seat-name" style="font-size: 15px; color: rgb(15, 23, 42); -unity-text-align: middle-center; height: 24px; width: 218px; text-overflow: clip; white-space: pre-wrap; margin-top: -10px;"/>
+                <ui:VisualElement name="icon-assigned-role" class="role-emblem-large" style="align-items: center; justify-content: center; height: 124px; width: 126px;"/>
+                <ui:Label name="lbl-role-objective" text="Catch the CHOR!" class="seat-score" style="font-size: 12px; color: rgb(51, 65, 85); -unity-font-style: bold; -unity-text-align: middle-center; height: 11px; width: 207px;"/>
             </ui:VisualElement>
-            <ui:Button name="btn-continue" text="Continue" class="btn-primary" style="margin-top: 10px;" />
+            <ui:Button name="btn-continue" text="Continue" class="btn-primary" style="margin-top: 10px; height: 29px;"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

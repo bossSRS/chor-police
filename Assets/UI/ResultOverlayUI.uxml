@@ -1,18 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ui:UXML
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xmlns:ui="UnityEngine.UIElements"
-    xsi:noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd">
-    <ui:Style src="ChorPoliceStyles.uss" />
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/ChorPoliceStyles.uss?fileID=7433441132597879392&amp;guid=78ae337fc00e7424b822c18203f42b1c&amp;type=3#ChorPoliceStyles"/>
     <ui:VisualElement class="popup-backdrop">
         <ui:VisualElement class="popup-card">
-            <ui:Label name="lbl-result-status" text="Police Caught the Chor!" class="header-text text-highlight" style="-unity-text-align: middle-center;" />
+            <ui:Label name="lbl-result-status" text="Police Caught the Chor!" class="header-text text-highlight" style="-unity-text-align: middle-center; width: 255px; font-size: 17px;"/>
             <ui:VisualElement class="chit-open-card">
-                <ui:Label name="lbl-revealed-name" text="AI 1" class="seat-name" style="font-size: 18px; color: rgb(15, 23, 42); -unity-text-align: middle-center;" />
-                <ui:VisualElement name="icon-revealed-role" class="role-emblem-large" />
-                <ui:Label name="lbl-revealed-role" text="CHOR" class="seat-name" style="font-size: 18px; color: rgb(51, 65, 85); -unity-text-align: middle-center;" />
+                <ui:Label name="lbl-revealed-name" text="AI 1" class="seat-name" style="font-size: 15px; color: rgb(15, 23, 42); -unity-text-align: middle-center; margin-top: -5px; height: 20px; width: 207px; padding-top: 5px;"/>
+                <ui:VisualElement name="icon-revealed-role" class="role-emblem-large"/>
+                <ui:Label name="lbl-revealed-role" text="CHOR" class="seat-name" style="font-size: 12px; color: rgb(51, 65, 85); -unity-text-align: middle-center; padding-bottom: 4px; margin-bottom: -5px; width: 197px; height: 8px;"/>
             </ui:VisualElement>
-            <ui:Button name="btn-view-scores" text="View Round Scores" class="btn-primary" style="margin-top: 10px;" />
+            <ui:Button name="btn-view-scores" text="View Round Scores" class="btn-primary" style="margin-top: 10px;"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

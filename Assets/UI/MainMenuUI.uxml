@@ -1,19 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ui:UXML
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xmlns:ui="UnityEngine.UIElements"
-    xsi:noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd">
-    <ui:Style src="ChorPoliceStyles.uss" />
-    <ui:VisualElement class="popup-backdrop">
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/ChorPoliceStyles.uss?fileID=7433441132597879392&amp;guid=78ae337fc00e7424b822c18203f42b1c&amp;type=3#ChorPoliceStyles"/>
+    <ui:VisualElement class="popup-backdrop" style="background-color: rgba(0, 0, 0, 0.988);">
         <ui:VisualElement class="popup-card">
-            <ui:Label text="CHOR POLICE" class="title-text" />
-            <ui:Label text="4-Player Chit Deduction Board Game" class="subtitle-text" />
-            <ui:Button name="btn-singleplayer" text="Play Solo" class="btn-primary" />
-            <ui:Button name="btn-how-to-play" text="How to Play" class="btn-secondary" />
-            <ui:Button name="btn-multiplayer" text="Online Multiplayer" class="btn-secondary" />
-            <ui:Button name="btn-local" text="Local Multiplayer" class="btn-secondary" />
-            <ui:Button name="btn-quit" text="Quit Game" class="btn-secondary" />
-            <ui:Label name="lbl-menu-notice" text="" class="subtitle-text text-highlight" style="margin-top: 10px; margin-bottom: 0; display: none;" />
+            <ui:Label text="CHOR POLICE" class="title-text"/>
+            <ui:Label text="4-Player Chit Deduction Board Game" class="subtitle-text"/>
+            <ui:Button name="btn-singleplayer" text="Play Solo" class="btn-primary"/>
+            <ui:Button name="btn-how-to-play" text="How to Play" class="btn-secondary"/>
+            <ui:Button name="btn-multiplayer" text="Online Multiplayer" class="btn-secondary"/>
+            <ui:Button name="btn-local" text="Local Multiplayer" class="btn-secondary"/>
+            <ui:Button name="btn-quit" text="Quit Game" class="btn-secondary"/>
+            <ui:Label name="lbl-menu-notice" text="" class="subtitle-text text-highlight" style="margin-top: 10px; margin-bottom: 0; display: none;"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

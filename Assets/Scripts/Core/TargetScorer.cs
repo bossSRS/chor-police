@@ -15,19 +15,28 @@ public class TargetScorer : IScorable
 
     public void CalculateScore(PlayerData player, bool didPoliceWin, RoleType target)
     {
+        // Non-target Chor/Dakat is not hunted this round and always earns their survival points
+        if (player.Role != target)
+        {
+            if (player.Role == RoleType.CHOR)
+                player.Score += config.chorSurviveScore;
+            else if (player.Role == RoleType.DAKAT)
+                player.Score += config.dakatSurviveScore;
+            return;
+        }
+
         if (!didPoliceWin)
         {
             // Target survived - full survival points
-            if (player.Role == RoleType.CHOR && target == RoleType.CHOR)
+            if (player.Role == RoleType.CHOR)
                 player.Score += config.chorSurviveScore;
-
-            if (player.Role == RoleType.DAKAT && target == RoleType.DAKAT)
+            else if (player.Role == RoleType.DAKAT)
                 player.Score += config.dakatSurviveScore;
         }
         else
         {
             // Target was caught - 50% chance of partial points
-            if (player.Role == RoleType.CHOR && target == RoleType.CHOR)
+            if (player.Role == RoleType.CHOR)
             {
                 if (Random.value < 0.5f)
                 {
@@ -40,7 +49,7 @@ public class TargetScorer : IScorable
                 }
             }
 
-            if (player.Role == RoleType.DAKAT && target == RoleType.DAKAT)
+            if (player.Role == RoleType.DAKAT)
             {
                 if (Random.value < 0.5f)
                 {
